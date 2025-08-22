@@ -1,0 +1,63 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+void replace_text_in_file(const char *save, long position, const char *new_text) {
+    FILE *file = fopen("save", "r");
+    if (!file) {
+        perror("Erro ao abrir o arquivo para leitura");
+        return;
+    }
+
+    // Abre um arquivo temporário para escrita
+    FILE *temp_file = fopen("temp_file.txt", "w");
+    if (!temp_file) {
+        perror("Erro ao abrir o arquivo temporário para escrita");
+        fclose(file);
+        return;
+    }
+
+    char buffer[1024];
+    long current_position = 0;
+    size_t bytes_read;
+
+    // Copia o conteúdo do arquivo original para o temporário, substituindo o texto na posição especificada
+    while ((bytes_read = fread(buffer, 1, sizeof(buffer), file)) > 0) {
+        if (current_position <= position && position < current_position + bytes_read) {
+            // Se a posição de substituição estiver dentro do buffer atual, substitua o texto
+            fwrite(buffer, 1, position - current_position, temp_file);
+            fwrite(new_text, 1, strlen(new_text), temp_file);
+            fwrite(buffer + (position - current_position) + strlen(new_text), 1, bytes_read - (position - current_position) - strlen(new_text), temp_file);
+        } else {
+            // Caso contrário, apenas copie o conteúdo
+            fwrite(buffer, 1, bytes_read, temp_file);
+        }
+        current_position += bytes_read;
+    }
+
+    fclose(file);
+    fclose(temp_file);
+
+    // Substitui o arquivo original pelo temporário
+    if (remove("save") != 0) {
+        perror("Erro ao remover o arquivo original");
+        return;
+    }
+
+    if (rename("temp_file.txt", "save") != 0) {
+        perror("Erro ao renomear o arquivo temporário");
+        return;
+    }
+
+    printf("Substituição concluída com sucesso.\n");
+}
+
+int main() {
+    const char *save = "arquivo.txt";
+    long position = 10; // Posição onde a substituição deve ocorrer
+    const char *new_text = "NOVO TEXTO"; // Texto a ser inserido na posição
+
+    replace_text_in_file(save, position, new_text);
+
+    return 0;
+}

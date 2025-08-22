@@ -1,0 +1,2 @@
+Olá, bem-vindo ao mundo da UERJ. Neste mundo, você é um universitário tentando ser aprovado na matéria de Linguagem de Programação 1.
+Qual o seu nome?
